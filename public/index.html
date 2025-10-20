@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android System</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body { 
+            background: #000; 
+            color: #ff0000; 
+            font-family: 'Courier New', monospace; 
+            height: 100vh; 
+            overflow: hidden;
+            cursor: none;
+        }
+        .screen { 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center; 
+            padding: 20px;
+        }
+        .hidden { display: none; }
+        .glitch { 
+            animation: glitch 0.3s infinite; 
+            text-shadow: 2px 2px 0 #0f0, -2px -2px 0 #00f;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0); filter: hue-rotate(0deg); }
+            25% { transform: translate(-3px, 3px); filter: hue-rotate(90deg); }
+            50% { transform: translate(3px, -3px); filter: hue-rotate(180deg); }
+            75% { transform: translate(-3px, -3px); filter: hue-rotate(270deg); }
+            100% { transform: translate(0); filter: hue-rotate(360deg); }
+        }
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #0f0;
+            animation: scan 1.5s linear infinite;
+            box-shadow: 0 0 20px #0f0;
+            z-index: 1000;
+        }
+        @keyframes scan {
+            0% { top: 0; opacity: 1; }
+            100% { top: 100vh; opacity: 1; }
+        }
+        .blood-rain {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 49%, #f00 50%, transparent 51%);
+            background-size: 15px 15px;
+            animation: bloodFlow 2s linear infinite;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 999;
+        }
+        @keyframes bloodFlow {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100px; }
+        }
+        .skull-cursor {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="red" d="M12 2C8 2 4 6 4 12c0 8 8 10 8 10s8-2 8-10c0-6-4-10-8-10zm0 16c-2 0-4-1-4-4h8c0 3-2 4-4 4zm4-8h-2v2h-2v-2H8v-2h2V8h2v2h2v2z"/></svg>');
+            pointer-events: none;
+            z-index: 10000;
+        }
+        .emergency-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 50px;
+            height: 50px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            z-index: 10001;
+        }
+        .invisible-input {
+            position: fixed;
+            top: -100px;
+            left: -100px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="blood-rain"></div>
+    <div class="skull-cursor" id="skullCursor"></div>
+    
+    <!-- زر الطوارئ المخفي -->
+    <button class="emergency-trigger" onclick="showEmergencyPanel()"></button>
+    
+    <!-- إدخال الطوارئ المخفي -->
+    <input type="password" class="invisible-input" id="emergencyInput" onkeydown="checkEmergencyCode(event)">
+
+    <!-- شاشة التمهيد -->
+    <div id="bootScreen" class="screen">
+        <h1 class="glitch">⚡ ANDROID OS LOADING</h1>
+        <div id="bootLog" style="margin: 20px 0; text-align: left; max-width: 600px;"></div>
+        <div style="animation: blink 0.5s infinite;">█</div>
+    </div>
+
+    <!-- شاشة الفحص -->
+    <div id="scanScreen" class="screen hidden">
+        <h1 class="glitch">🔍 SYSTEM INTEGRITY SCAN</h1>
+        <div id="scanLog" style="margin: 20px 0; text-align: left; max-width: 600px;"></div>
+        <div style="animation: blink 0.3s infinite;">▓</div>
+    </div>
+
+    <!-- شاشة القفل -->
+    <div id="lockScreen" class="screen hidden">
+        <h1 class="glitch" style="font-size: 4em; margin-bottom: 30px;">💀 LOCKED</h1>
+        
+        <div style="background: rgba(255,0,0,0.3); border: 3px solid #f00; padding: 25px; border-radius: 15px; margin: 25px 0; box-shadow: 0 0 30px #f00;">
+            <p style="font-size: 1.4em; margin-bottom: 15px; text-shadow: 0 0 10px #f00;">SYSTEM ENCRYPTED</p>
+            <p>All personal data secured with military-grade encryption</p>
+        </div>
+
+        <div style="margin: 35px 0;">
+            <h3 style="margin-bottom: 15px;">ENTER UNLOCK CODE TO CONTINUE</h3>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                <input type="password" id="unlockInput" placeholder="Code: 123" 
+                       style="padding: 12px; background: #000; color: #0f0; border: 2px solid #0f0; border-radius: 8px; text-align: center; font-size: 1.1em; width: 200px;">
+                <button onclick="attemptUnlock()" 
+                        style="padding: 12px 25px; background: #f00; color: #000; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer;">
+                    UNLOCK
+                </button>
+            </div>
+        </div>
+
+        <div style="margin: 25px 0;">
+            <p style="font-size: 1.2em;">TIME REMAINING: <span id="countdownTimer" style="color: #ff4444; font-weight: bold; text-shadow: 0 0 10px #f00;">59:59</span></p>
+            <p style="font-size: 0.9em; color: #666; margin-top: 10px;">After countdown: PERMANENT DATA ERASURE</p>
+        </div>
+
+        <div id="systemAlerts" style="color: #ff6b6b; font-size: 1em; margin-top: 25px; min-height: 40px;"></div>
+    </div>
+
+    <!-- شاشة النجاح -->
+    <div id="successScreen" class="screen hidden">
+        <h1 style="color: #0f0; font-size: 4em; margin-bottom: 30px; text-shadow: 0 0 20px #0f0;">✅ UNLOCKED</h1>
+        <p style="font-size: 1.3em;">System security restored successfully</p>
+        <p style="color: #0a0; margin-top: 15px;">All encrypted data has been recovered</p>
+        <button onclick="restartTrap()" 
+                style="margin-top: 40px; padding: 15px 35px; background: #0f0; color: #000; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer;">
+            RESTART TRAP
+        </button>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="trap.js"></script>
+</body>
+      </html>
